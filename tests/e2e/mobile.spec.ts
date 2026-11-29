@@ -37,6 +37,9 @@ test('mobile item defaults, enquiries, bill and independent rate filters', async
   for (const [name, amount] of [['Sugar', '1000'], ['Rice', '2000']]) {
     await page.getByRole('combobox', { name: 'Item', exact: true }).fill(name);
     await page.getByRole('option', { name: new RegExp(name) }).click();
+    await expect(page.getByLabel('Quantity (bag)')).toHaveValue('');
+    await expect(page.getByLabel('Quantity (bag)')).toBeFocused();
+    await page.getByLabel('Quantity (bag)').click();
     await page.getByLabel('Quantity (bag)').fill('2');
     await page.getByLabel('Total price (₹)').fill(amount);
     await expect(page.getByText('₹20.00', { exact: true })).toBeVisible();
@@ -59,13 +62,30 @@ test('mobile item defaults, enquiries, bill and independent rate filters', async
   await page.getByRole('option', { name: /Test supplier/ }).click();
   await page.getByRole('combobox', { name: 'Item', exact: true }).fill('Sugar');
   await page.getByRole('option', { name: /Sugar/ }).click();
+  await page.getByLabel('Quantity (bag)').click();
   await page.getByLabel('Quantity (bag)').fill('4');
   await page.getByLabel('Total price (₹)').fill('2000');
   await expect(page.getByText('₹20.00', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Enquiries \(1\)/ })).toBeVisible();
+  await page.getByRole('button',{name:'Add item to bill',exact:true}).click();
+  await page.getByRole('button',{name:'Edit Sugar',exact:true}).click();
+  await expect(page.getByLabel('Quantity (bag)')).toHaveValue('4');
+  await page.getByLabel('Total price (₹)').fill('2500');
+  await page.getByRole('button',{name:'Update item',exact:true}).click();
+  await expect(page.getByText(/₹2,500\.00/)).toBeVisible();
   await page.getByRole('button', { name: 'Save purchase' }).click();
   await expect(page.getByText('Purchase saved.')).toBeVisible();
   await expect(page.getByText('Purchase', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', {name:'View bill', exact:true}).click();
+  await expect(page.getByRole('heading',{name:'View bill'})).toBeVisible();
+  await expect(page.getByText('Sugar',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Back to bills'}).click();
+  await page.getByRole('button',{name:'Edit bill',exact:true}).click();
+  await page.getByLabel('Quantity (bag)').fill('3');
+  await page.getByLabel('Total price (₹)').fill('1500');
+  await page.getByRole('button',{name:'Save bill changes'}).click();
+  await expect(page.getByRole('button',{name:'View bill',exact:true})).toBeVisible();
+  await expect(page.getByText(/₹1,500\.00/)).toBeVisible();
   await page.getByRole('button', { name: 'Items', exact: true }).click();
   await page.getByRole('button', { name: /Sugar/ }).click();
   await expect(page.getByRole('button', { name: /Purchases \(1\)/ })).toBeVisible();
@@ -83,6 +103,8 @@ test('mobile item defaults, enquiries, bill and independent rate filters', async
   await page.getByRole('combobox', { name: 'Distributor', exact: true }).fill('Test supplier');
   await page.getByRole('option', { name: /Test supplier/ }).click();
   const totalPrice = page.getByLabel('Total price (₹)');
+  await page.getByLabel('Quantity (bag)').click();
+  await page.getByLabel('Quantity (bag)').fill('1');
   await totalPrice.fill('5000');
   await totalPrice.hover();
   await page.mouse.wheel(0, 100);
@@ -93,6 +115,8 @@ test('mobile item defaults, enquiries, bill and independent rate filters', async
   await expect(page.getByText(/₹5,000\.00/)).toBeVisible();
   await page.getByRole('combobox', { name: 'Item', exact: true }).fill('Rice');
   await page.getByRole('option', { name: /Rice/ }).click();
+  await page.getByLabel('Quantity (bag)').click();
+  await page.getByLabel('Quantity (bag)').fill('1');
   await page.getByLabel('Total price (₹)').fill('700');
   await page.getByRole('button', { name: 'Save enquiries' }).click();
   await expect(page.getByText('Enquiries saved.')).toBeVisible();

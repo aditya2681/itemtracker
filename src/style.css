@@ -14,3 +14,8 @@ input, select, textarea, .choice-input input { font-size: 16px; }
 .choice-option + .choice-option { border-top: 1px solid #edf2ef; }
 .added-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .added-row > .added-actions { display: flex; }
+/* Limit the results scroller to the space above the on-screen keyboard. */
+.choice-popup { max-height: min(320px, var(--available-height, 45dvh)); overflow: hidden; }
+.choice-list { max-height: min(310px, calc(var(--picker-height, 42dvh) - 12px)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.choice-popup { --picker-height: var(--available-height, 42dvh); }
+.bill-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
