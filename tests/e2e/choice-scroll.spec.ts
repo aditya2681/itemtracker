@@ -14,6 +14,8 @@ test('long dropdown scrolls by wheel and keyboard and selects the last item', as
  await expect(page.getByRole('option', {name: /Item 40/})).toBeInViewport();
  await page.getByRole('option', {name: /Item 40/}).click();
  await expect(page.getByTestId('selection')).toHaveText('39');
+ await expect(page.getByLabel('Quantity')).toBeFocused();
+ await expect(page.getByLabel('Quantity')).toBeEditable();
  await expect(page.getByRole('listbox')).toHaveCount(0);
  await page.getByRole('button', {name: 'Show Item choices'}).click();
  await input.fill('Item 02');
@@ -21,6 +23,9 @@ test('long dropdown scrolls by wheel and keyboard and selects the last item', as
  await input.press('ArrowDown');
  await input.press('Enter');
  await expect(page.getByTestId('selection')).toHaveText('1');
+ await expect(page.getByLabel('Quantity')).toBeFocused();
+ await page.keyboard.type('12');
+ await expect(page.getByLabel('Quantity')).toHaveValue('12');
 });
 
 test('touch swipes scroll the dropdown without scrolling the page or choosing an item', async ({ browser }) => {
@@ -46,5 +51,8 @@ test('touch swipes scroll the dropdown without scrolling the page or choosing an
  const selectedText = await option.locator('strong').innerText();
  await option.tap();
  await expect(page.getByRole('combobox', {name: 'Item'})).toHaveValue(selectedText);
+ await expect(page.getByLabel('Quantity')).toBeFocused();
+ await expect(page.getByLabel('Quantity')).toBeEditable();
+ await expect(page.getByLabel('Quantity')).toHaveAttribute('inputmode', 'decimal');
  await context.close();
 });
