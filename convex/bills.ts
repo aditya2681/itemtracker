@@ -25,9 +25,14 @@ export const softDelete = mutation({
 
 import { query } from './_generated/server';
 import schema from './schema';
-export const listRecent = query({ args: { workspaceId: v.id('workspaces') }, returns: v.array(schema.doc('bills')), handler: async (ctx, {workspaceId}) => {
+export const listRecent = query({ args: { workspaceId: v.id('workspaces') }, returns: v.array(schema.doc('bills').extend({ distributorName: v.string() })), handler: async (ctx, {workspaceId}) => {
  await requireMember(ctx, workspaceId);
- return await ctx.db.query('bills').withIndex('by_workspace_and_status_and_date', q => q.eq('workspaceId', workspaceId).eq('status', 'ACTIVE')).order('desc').take(100);
+ const bills = await ctx.db.query('bills').withIndex('by_workspace_and_status_and_date', q => q.eq('workspaceId', workspaceId).eq('status', 'ACTIVE')).order('desc').take(100);
+ const suppliers = new Map(await Promise.all([...new Set(bills.map(bill => bill.distributorId))].map(async id => {
+  const supplier = await ctx.db.get('distributors', id);
+  return [id, supplier?.workspaceId === workspaceId ? supplier.name : 'Distributor unavailable'] as const;
+ })));
+ return bills.map(bill => ({ ...bill, distributorName: suppliers.get(bill.distributorId) ?? 'Distributor unavailable' }));
 }});
 
 import { calculatePrice } from '../src/domain/pricing';

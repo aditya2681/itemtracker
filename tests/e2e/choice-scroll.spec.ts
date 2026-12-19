@@ -56,3 +56,28 @@ test('touch swipes scroll the dropdown without scrolling the page or choosing an
  await expect(page.getByLabel('Quantity')).toHaveAttribute('inputmode', 'decimal');
  await context.close();
 });
+
+test('keyboard viewport hides fixed bars and restores them after closing', async ({ page }) => {
+ await page.goto('/tests/fixtures/choice.html');
+ const nav = page.getByRole('navigation', {name: 'Main navigation'});
+ const save = page.getByRole('button', {name: 'Save purchase'});
+ await expect(nav).toBeVisible();
+ await expect(save).toBeVisible();
+ const input = page.getByRole('combobox', {name: 'Item'});
+ await input.focus();
+ await page.evaluate(() => {
+  const viewport = window.visualViewport!;
+  Object.defineProperty(viewport, 'height', {configurable: true, value: window.innerHeight - 300});
+  viewport.dispatchEvent(new Event('resize'));
+ });
+ await expect(nav).toBeHidden();
+ await expect(save).toBeHidden();
+ await expect(input).toBeFocused();
+ await page.evaluate(() => {
+  const viewport = window.visualViewport!;
+  Object.defineProperty(viewport, 'height', {configurable: true, value: window.innerHeight});
+  viewport.dispatchEvent(new Event('resize'));
+ });
+ await expect(nav).toBeVisible();
+ await expect(save).toBeVisible();
+});
