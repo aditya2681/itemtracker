@@ -9,13 +9,16 @@
 input, select, textarea, .choice-input input { font-size: 16px; }
 .grid > *, .choice-field, .choice-input { min-width: 0; }
 .choice-input:focus-within { border-color: #238463; box-shadow: 0 0 0 3px #23846326; }
-.choice-popup { width: min(var(--anchor-width, 100%), calc(100vw - 32px)); max-width: calc(100vw - 32px); min-width: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.choice-popup { width: min(var(--anchor-width, 100%), calc(100vw - 32px)); max-width: calc(100vw - 32px); min-width: 0; }
 .choice-option { min-height: 56px; overflow-wrap: anywhere; }
 .choice-option + .choice-option { border-top: 1px solid #edf2ef; }
 .added-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .added-row > .added-actions { display: flex; }
-/* Limit the results scroller to the space above the on-screen keyboard. */
-.choice-popup { max-height: min(320px, var(--available-height, 45dvh)); overflow: hidden; }
-.choice-list { max-height: min(310px, calc(var(--picker-height, 42dvh) - 12px)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
-.choice-popup { --picker-height: var(--available-height, 42dvh); }
+.choice-popup { display: flex; flex-direction: column; max-height: min(320px, var(--available-height, 45dvh)); overflow: hidden; }
+.choice-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-color: #829e90 #edf3ef; scrollbar-width: auto; }
+.choice-list::-webkit-scrollbar { width: 10px; }
+.choice-list::-webkit-scrollbar-track { background: #edf3ef; border-radius: 10px; }
+.choice-list::-webkit-scrollbar-thumb { background: #829e90; border: 2px solid #edf3ef; border-radius: 10px; }
 .bill-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+
+.remarks{border-top:1px solid #edf2ef;margin-top:12px;padding-top:8px}.remarks form{display:grid;gap:8px}.remarks-actions{display:flex;align-items:center;gap:16px}.remark-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#52676c}textarea{width:100%;min-height:80px;resize:vertical;padding:12px;border:1px solid #b7cbc0;border-radius:10px;background:#fff;color:inherit;font-family:inherit}

@@ -1,4 +1,4 @@
-import { query } from './_generated/server';
+import { mutation, query } from './_generated/server';
 import { v } from 'convex/values';
 import { requireMember } from './model/authz';
 import schema from './schema';
@@ -38,5 +38,22 @@ export const search = query({
    ...(a.distributorId ? [q.eq(q.field('distributorId'), a.distributorId)] : []),
    ...(a.kind ? [q.eq(q.field('kind'), a.kind)] : []),
   ])).paginate(a.paginationOpts);
+ },
+});
+
+export const updateRemarks = mutation({
+ args: { workspaceId: v.id('workspaces'), priceRecordId: v.id('priceRecords'), expectedVersion: v.number(), remarks: v.string() },
+ returns: v.null(),
+ handler: async (ctx, a) => {
+  const actor = await requireMember(ctx, a.workspaceId, 'write');
+  const record = await ctx.db.get('priceRecords', a.priceRecordId);
+  if (!record || record.workspaceId !== a.workspaceId || record.kind !== 'ENQUIRY' || record.status !== 'ACTIVE') throw new Error('Enquiry not found.');
+  if (record.version !== a.expectedVersion) throw new Error('This enquiry changed. Cancel and reopen remarks to see the latest version.');
+  if (a.remarks.length > 2000) throw new Error('Remarks must be 2000 characters or fewer.');
+  const remarks = a.remarks.trim();
+  const now = Date.now();
+  await ctx.db.patch('priceRecords', record._id, { remarks: remarks || undefined, version: record.version + 1, updatedAt: now });
+  await ctx.db.insert('revisions', { workspaceId: a.workspaceId, priceRecordId: record._id, action: 'UPDATE_REMARKS', before: JSON.stringify({ remarks: record.remarks ?? '' }), after: JSON.stringify({ remarks }), actor: actor.identity, at: now });
+  return null;
  },
 });
