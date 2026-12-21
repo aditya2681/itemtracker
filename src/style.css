@@ -24,3 +24,5 @@ input, select, textarea, .choice-input input { font-size: 16px; }
 .remarks{border-top:1px solid #edf2ef;margin-top:12px;padding-top:8px}.remarks form{display:grid;gap:8px}.remarks-actions{display:flex;align-items:center;gap:16px}.remark-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#52676c}textarea{width:100%;min-height:80px;resize:vertical;padding:12px;border:1px solid #b7cbc0;border-radius:10px;background:#fff;color:inherit;font-family:inherit}
 
 .keyboard-open nav[aria-label="Main navigation"], .keyboard-open .sticky-save { display: none; }
+
+.latest-rate{display:grid;gap:3px;margin:0;padding:10px 12px;border-radius:10px;background:#eef6f1;color:#335d4c;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.latest-rate span{color:#526e60;font-size:12px}

@@ -37,8 +37,9 @@ test('mobile item defaults, enquiries, bill and independent rate filters', async
   for (const [name, amount] of [['Sugar', '1000'], ['Rice', '2000']]) {
     await page.getByRole('combobox', { name: 'Item', exact: true }).fill(name);
     await page.getByRole('option', { name: new RegExp(name) }).click();
-    await expect(page.getByLabel('Quantity (bag)')).toHaveValue('');
-    await expect(page.getByLabel('Quantity (bag)')).toBeFocused();
+    await expect(page.getByLabel('Quantity (bag)')).toHaveValue('1');
+    await expect(page.getByLabel('Total price (₹)')).toBeFocused();
+    await expect(page.getByText('No previous rate for this item.')).toBeVisible();
     await page.getByLabel('Quantity (bag)').click();
     await page.getByLabel('Quantity (bag)').fill('2');
     await page.getByLabel('Total price (₹)').fill(amount);
@@ -59,6 +60,12 @@ test('mobile item defaults, enquiries, bill and independent rate filters', async
   const riceCard = page.locator('.rate-card').filter({hasText: 'Rice'});
   await expect(sugarCard.getByText('Sugar delivery on Tuesday')).toBeVisible();
   await expect(riceCard.getByText('Rice price valid for a week')).toBeVisible();
+  await sugarCard.getByRole('button', {name:'Log enquiry for Sugar from Test supplier'}).click();
+  await expect(page.getByRole('combobox', {name:'Item', exact:true})).toHaveValue('Sugar');
+  await expect(page.getByRole('combobox', {name:'Distributor', exact:true})).toHaveValue('Test supplier');
+  await expect(page.getByLabel('Quantity (bag)')).toHaveValue('1');
+  await expect(page.locator('.latest-rate')).toContainText('Latest enquiry: ₹20.00 / KG');
+  await page.getByRole('button', {name:'Rates', exact:true}).click();
   await page.getByRole('combobox', { name: 'Item · optional' }).fill('Sugar');
   await page.getByRole('option', { name: /Sugar/ }).click();
   await expect(page.getByText('Test supplier', { exact: true }).first()).toBeVisible();
@@ -74,6 +81,8 @@ test('mobile item defaults, enquiries, bill and independent rate filters', async
   await page.getByRole('option', { name: /Test supplier/ }).click();
   await page.getByRole('combobox', { name: 'Item', exact: true }).fill('Sugar');
   await page.getByRole('option', { name: /Sugar/ }).click();
+  await expect(page.getByLabel('Quantity (bag)')).toHaveValue('');
+  await expect(page.locator('.latest-rate')).toContainText('Latest enquiry: ₹20.00 / KG');
   await page.getByLabel('Quantity (bag)').click();
   await page.getByLabel('Quantity (bag)').fill('4');
   await page.getByLabel('Total price (₹)').fill('2000');
@@ -109,6 +118,7 @@ test('mobile item defaults, enquiries, bill and independent rate filters', async
   await expect(page.getByText('Sugar',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Back to bills'}).click();
   await page.getByRole('button',{name:'Edit bill',exact:true}).click();
+  await expect(page.locator('.latest-rate')).toContainText('Latest purchase: ₹25.00 / KG');
   await page.getByLabel('Quantity (bag)').fill('3');
   await page.getByLabel('Total price (₹)').fill('1500');
   await page.getByRole('button',{name:'Save bill changes'}).click();
